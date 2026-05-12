@@ -21,7 +21,6 @@ BENCHMARK_QUERIES = [
 ]
 
 TOP_K             = 3
-CHUNK_PREVIEW_LEN = 120
 OUTPUT_MD         = Path(__file__).parent.parent / "retrieval_benchmark.md"
 INDEX_PATH        = Path(__file__).parent.parent / "storage" / "faiss_index.bin"
 DOCS_PATH         = Path(__file__).parent.parent / "storage" / "documents.json"
@@ -48,9 +47,9 @@ def _get_store(force_rebuild: bool = False) -> tuple[LocalEmbedder, FAISSVectorS
 def _format_results(results: list[tuple[str, float]]) -> list[dict]:
     return [
         {
-            "rank":          i + 1,
-            "score":         round(score, 4),
-            "chunk_preview": chunk[:CHUNK_PREVIEW_LEN] + ("..." if len(chunk) > CHUNK_PREVIEW_LEN else ""),
+            "rank":  i + 1,
+            "score": round(score, 4),
+            "chunk": chunk,
         }
         for i, (chunk, score) in enumerate(results)
     ]
@@ -67,17 +66,17 @@ def _build_markdown(report: list[dict]) -> str:
         lines += [
             f"## Query: *\"{entry['query']}\"*", "",
             "### Strategy A — Raw Vector Search", "",
-            "| Rank | Score | Chunk Preview |", "|------|-------|---------------|",
+            "| Rank | Score | Retrieved Chunk |", "|------|-------|-----------------|",
         ]
         for r in entry["strategy_a"]["results"]:
-            lines.append(f"| {r['rank']} | {r['score']} | {r['chunk_preview']} |")
+            lines.append(f"| {r['rank']} | {r['score']} | {r['chunk']} |")
         lines += [
             "", "### Strategy B — Query Expansion + Vector Search", "",
             f"> **Expanded query:** {entry['strategy_b']['expanded_query']}", "",
-            "| Rank | Score | Chunk Preview |", "|------|-------|---------------|",
+            "| Rank | Score | Retrieved Chunk |", "|------|-------|-----------------|",
         ]
         for r in entry["strategy_b"]["results"]:
-            lines.append(f"| {r['rank']} | {r['score']} | {r['chunk_preview']} |")
+            lines.append(f"| {r['rank']} | {r['score']} | {r['chunk']} |")
         lines += ["", "---", ""]
 
     lines += ["## JSON Report", "", "```json", json.dumps(report, indent=2), "```"]
