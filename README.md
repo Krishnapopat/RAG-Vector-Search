@@ -1,4 +1,4 @@
-# RAG Vector Search — Senior Gen AI Assessment
+# RAG Vector Search
 
 A local **Retrieval-Augmented Generation (RAG)** pipeline that simulates Vertex AI's semantic search stack using `sentence-transformers`, `FAISS`, and mocked GCP SDK calls. Two retrieval strategies are benchmarked against each other to demonstrate the impact of AI-powered query expansion.
 
